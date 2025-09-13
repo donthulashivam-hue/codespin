@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI-Thon Programming Education Platform</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f7f9fc;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+      color: #2c3e50;
+    }
+    h1 {
+      color: #34495e;
+      margin-bottom: 10px;
+    }
+    textarea {
+      width: 90%;
+      height: 200px;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 16px;
+      padding: 15px;
+      border-radius: 10px;
+      border: 2px solid #3498db;
+      resize: vertical;
+      box-shadow: 0 2px 5px rgba(52, 152, 219, 0.2);
+      transition: border-color 0.3s ease;
+    }
+    textarea:focus {
+      border-color: #2c3e50;
+      outline: none;
+      box-shadow: 0 4px 10px rgba(44, 62, 80, 0.3);
+    }
+    button {
+      padding: 12px 25px;
+      margin: 8px 6px;
+      background: #2980b9;
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      box-shadow: 0 3px 6px rgba(41, 128, 185, 0.4);
+    }
+    button:hover {
+      background: #1c5980;
+      box-shadow: 0 5px 15px rgba(28, 89, 128, 0.6);
+    }
+    .box {
+      width: 90%;
+      max-width: 900px;
+      margin: 25px auto;
+      padding: 15px 20px;
+      border-radius: 12px;
+      text-align: left;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .output {
+      background: #ffffff;
+      border: 2px solid #3498db;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 15px;
+      min-height: 80px;
+      padding: 15px;
+      white-space: pre-wrap;
+      color: #2c3e50;
+    }
+    .output.error {
+      color: #c0392b;
+      font-weight: 600;
+      background: #fdecea;
+      border-color: #e74c3c;
+    }
+    .hints {
+      background: #e8f4fd;
+      border: 2px solid #89c7ff;
+      color: #34495e;
+      font-size: 14px;
+    }
+    .exercise {
+      background: #fff8e1;
+      border: 2px solid #f9d342;
+      color: #805e00;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .tutorial {
+      background: #f3e8ff;
+      border: 2px solid #a678f0;
+      color: #4b367c;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    @media (max-width: 600px) {
+      textarea, .box {
+        width: 100%;
+      }
+      button {
+        width: 100%;
+        margin: 8px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>AI-Thon: Programming Education Platform</h1>
+  <p>Write your JavaScript code below and click <b>Run</b></p>
+
+  <textarea id="code">// Example: print numbers 1 to 5
+for (let i = 1; i <= 5; i++) {
+  console.log(i);
+}</textarea><br />
+
+  <button onclick="runCode()">Run Code</button>
+  <button onclick="loadExercise()">New Exercise</button>
+  <button onclick="showTutorial()">Show Tutorial</button>
+  <button onclick="showPrompt()">Show AI Prompt</button>
+
+  <div class="box output" id="outputWrapper">
+    <h3>Output:</h3>
+    <pre id="outputBox">No output yet.</pre>
+  </div>
+
+  <div class="box hints">
+    <h3>Debugging Suggestions:</h3>
+    <ul id="hintBox">
+      <li>Click 'Run Code' to see output or errors here.</li>
+    </ul>
+  </div>
+
+  <div class="box exercise">
+    <h3>Exercise:</h3>
+    <p id="exerciseBox">Click "New Exercise" to load a coding challenge.</p>
+  </div>
+
+  <div class="box tutorial">
+    <h3>Interactive Tutorial:</h3>
+    <p id="tutorialBox">Click "Show Tutorial" for learning tips.</p>
+  </div>
+
+  <div class="box tutorial">
+    <h3>AI Prompt Example:</h3>
+    <p id="promptBox">Click "Show AI Prompt" to see how AI could help learners.</p>
+  </div>
+
+  <script>
+    function runCode() {
+      const code = document.getElementById("code").value;
+      const outputBox = document.getElementById("outputBox");
+      const outputWrapper = document.getElementById("outputWrapper");
+      const hintBox = document.getElementById("hintBox");
+      hintBox.innerHTML = "";
+      outputWrapper.classList.remove("error");
+
+      try {
+        let captured = "";
+        const originalLog = console.log;
+        console.log = (...args) => { captured += args.join(" ") + "\\n"; };
+
+        eval(code); // Run JavaScript code
+
+        console.log = originalLog;
+        outputBox.textContent = captured.trim() || "No output.";
+        outputWrapper.classList.remove("error");
+      } catch (err) {
+        outputBox.textContent = "Error: " + err.message;
+        outputWrapper.classList.add("error");
+        // Debugging suggestions
+        if (err.message.includes("Unexpected")) addHint("Check your syntax: Did you miss a bracket or semicolon?");
+        if (err.message.includes("not defined")) addHint("Did you forget to declare a variable?");
+        if (err.message.includes("length")) addHint("You're accessing something that may not exist. Check arrays and strings.");
+        if (err.message.includes("TypeError")) addHint("Type errors often mean you're calling something incorrectly.");
+        addHint("Tip: Use console.log() to debug values step by step.");
+      }
+
+      function addHint(text) {
+        const li = document.createElement("li");
+        li.textContent = text;
+        hintBox.appendChild(li);
+      }
+    }
+
+    function loadExercise() {
+      const exercises = [
+        "Write a program to print the sum of numbers from 1 to 10.",
+        "Create a function that checks if a word is a palindrome.",
+        "Write a program to reverse a string.",
+        "Find the largest number in an array.",
+        "Generate the first 10 Fibonacci numbers."
+      ];
+      document.getElementById("exerciseBox").textContent = exercises[Math.floor(Math.random() * exercises.length)];
+    }
+
+    function showTutorial() {
+      const tutorials = [
+        "Tip: Loops (for, while) let you repeat tasks.",
+        "Tip: Functions let you reuse code. Example: function greet() { ... }",
+        "Tip: Use if...else to make decisions.",
+        "Tip: Arrays can hold multiple values: let nums = [1,2,3]",
+        "Tip: Debug step by step using console.log()."
+      ];
+      document.getElementById("tutorialBox").textContent = tutorials[Math.floor(Math.random() * tutorials.length)];
+    }
+
+    function showPrompt() {
+      const prompts = [
+        "Explain why the following code gives 'undefined' and how to fix it.",
+        "Suggest 3 debugging steps when a loop does not stop.",
+        "Generate a beginner exercise about arrays with test cases.",
+        "Give a hint for fixing a 'TypeError: not a function'.",
+        "Explain recursion with a small example."
+      ];
+      document.getElementById("promptBox").textContent = prompts[Math.floor(Math.random() * prompts.length)];
+    }
+  </script>
+</body>
+</html>
